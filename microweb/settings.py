@@ -56,7 +56,26 @@ TEMPLATES = [
             ],
         },
     },
+    # Bootstrap 5 migration. core/framework.py picks this engine for a page
+    # whose template exists in BS5_TEMPLATE_DIR; its includes resolve there
+    # first and fall back to the Bootstrap 3 templates. Removed when
+    # core/templates_bs5/ becomes core/templates/.
+    {
+        'NAME': 'bs5',
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [os.path.join(os.path.dirname(PROJECT_ROOT), 'core', 'templates_bs5')],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.template.context_processors.request',
+                'django.template.context_processors.static',
+                'core.context_processors.color_mode',
+            ],
+        },
+    },
 ]
+
+BS5_TEMPLATE_DIR = TEMPLATES[1]['DIRS'][0]
 
 MIDDLEWARE = [
     # Static file serving
@@ -142,6 +161,13 @@ from microweb.local_settings import DEBUG
 
 # Allow override of STATIC_ROOT for production
 from microweb.local_settings import STATIC_ROOT
+
+# Whether visitors can opt in to the Bootstrap 5 preview (?bs=5). Switch it
+# off to put every page back on Bootstrap 3 without a deploy of code.
+try:
+    from microweb.local_settings import BS5_PREVIEW
+except ImportError:
+    BS5_PREVIEW = True
 
 # Site information cache (CNAME lookups, Site objects).
 CACHES = {
